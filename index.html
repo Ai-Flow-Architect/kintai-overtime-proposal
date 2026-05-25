@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>勤怠データ → 残業自動計算 Excelシステム ｜ 完成イメージ資料</title>
+<style>
+  :root{
+    --navy:#0f2747; --blue:#1f6feb; --accent:#16a34a; --amber:#f59e0b;
+    --ink:#1f2937; --sub:#5b6b7f; --line:#e3e8ef; --bg:#f5f7fa; --card:#ffffff;
+    --excel-head:#217346; --excel-col:#f3f5f7; --excel-line:#d6dbe1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.8;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,#0f2747 0%,#1b3e6f 55%,#1f6feb 100%);color:#fff;
+        padding:64px 0 56px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;
+        background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%);border-radius:50%}
+  .badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);
+        padding:5px 14px;border-radius:999px;font-size:13px;letter-spacing:.04em;margin-bottom:18px}
+  .hero h1{font-size:30px;font-weight:800;line-height:1.45;letter-spacing:.01em}
+  .hero h1 span{color:#8fd0ff}
+  .hero p.lead{margin-top:14px;font-size:16px;color:#d7e4f5;max-width:760px}
+  .hero .meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+  .hero .meta .chip{background:rgba(255,255,255,.12);padding:7px 13px;border-radius:8px;font-size:13px}
+  .firm{margin-top:30px;font-size:14px;color:#bcd2ee}
+  .firm b{color:#fff}
+
+  /* Section */
+  section{padding:52px 0}
+  section:nth-child(even){background:var(--card)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-weight:700;
+        font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--blue);display:inline-block}
+  h2{font-size:23px;font-weight:800;color:var(--navy);margin-bottom:8px;line-height:1.4}
+  .sec-sub{color:var(--sub);font-size:15px;margin-bottom:28px}
+
+  /* Requirement list */
+  .req{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .req .item{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+        display:flex;gap:12px;align-items:flex-start}
+  .req .item .ic{flex:0 0 34px;height:34px;border-radius:9px;background:#e7f0ff;color:var(--blue);
+        display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}
+  .req .item h4{font-size:15px;margin-bottom:2px;color:var(--navy)}
+  .req .item p{font-size:13.5px;color:var(--sub);line-height:1.65}
+
+  /* Flow */
+  .flow{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:stretch;gap:0}
+  .flow .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px;
+        text-align:center;box-shadow:0 6px 18px rgba(15,39,71,.05)}
+  .flow .step .n{display:inline-block;background:var(--navy);color:#fff;width:30px;height:30px;border-radius:50%;
+        line-height:30px;font-weight:800;font-size:14px;margin-bottom:10px}
+  .flow .step .big{font-size:30px;margin-bottom:8px}
+  .flow .step h4{font-size:15.5px;color:var(--navy);margin-bottom:6px}
+  .flow .step p{font-size:13px;color:var(--sub)}
+  .flow .arrow{display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:26px;font-weight:800}
+
+  /* Excel mockup */
+  .xl-wrap{border:1px solid var(--excel-line);border-radius:10px;overflow:hidden;
+        box-shadow:0 10px 30px rgba(15,39,71,.10);background:#fff}
+  .xl-bar{background:var(--excel-head);color:#fff;padding:9px 14px;font-size:13px;display:flex;
+        align-items:center;gap:8px}
+  .xl-bar .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.6)}
+  .xl-bar b{font-weight:700}
+  .xl-scroll{overflow-x:auto}
+  table.xl{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+  table.xl th,table.xl td{border:1px solid var(--excel-line);padding:7px 10px;text-align:center}
+  table.xl thead.colhdr th{background:var(--excel-col);color:#7b8794;font-weight:600;font-size:11px;width:auto}
+  table.xl thead.fields th{background:#eef6f0;color:#19603a;font-weight:700;font-size:12px;position:sticky;top:0}
+  table.xl td.rownum{background:var(--excel-col);color:#7b8794;font-weight:600;width:34px}
+  table.xl td.name{text-align:left;font-weight:700;color:var(--navy);background:#fbfdff}
+  table.xl tbody tr:nth-child(even) td{background:#fafcff}
+  table.xl td.hi{background:#fff7e6;color:#b45309;font-weight:700}
+  table.xl td.ot{background:#fdecea;color:#c0392b;font-weight:700}
+  table.xl tfoot td{background:#f0f4fa;font-weight:800;color:var(--navy)}
+  .cap{font-size:12.5px;color:var(--sub);margin-top:10px;text-align:center}
+
+  /* Logic cards */
+  .logic{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .logic .c{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--blue);
+        border-radius:10px;padding:18px 20px}
+  .logic .c.green{border-left-color:var(--accent)}
+  .logic .c.amber{border-left-color:var(--amber)}
+  .logic .c h4{font-size:15px;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .logic .c p{font-size:13.5px;color:var(--sub)}
+  .logic .c .formula{margin-top:10px;background:#fff;border:1px dashed var(--line);border-radius:8px;
+        padding:9px 12px;font-size:13px;color:var(--navy);font-family:"SFMono-Regular",Consolas,monospace}
+
+  /* Benefits */
+  .bene{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .bene .b{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 20px;text-align:center;
+        box-shadow:0 6px 18px rgba(15,39,71,.05)}
+  .bene .b .ic{font-size:30px;margin-bottom:10px}
+  .bene .b h4{font-size:16px;color:var(--navy);margin-bottom:6px}
+  .bene .b p{font-size:13.5px;color:var(--sub)}
+
+  /* note */
+  .note{background:#fff7e6;border:1px solid #f2dca6;border-radius:10px;padding:14px 18px;font-size:13.5px;
+        color:#8a5a00;margin-top:24px}
+  .note b{color:#7a4f00}
+
+  /* footer */
+  footer{background:var(--navy);color:#cdd9ea;padding:40px 0;text-align:center}
+  footer .fl{font-size:18px;font-weight:800;color:#fff;margin-bottom:6px}
+  footer p{font-size:13px}
+
+  @media(max-width:760px){
+    .req,.logic,.bene{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}
+    .flow .arrow{transform:rotate(90deg);height:36px}
+    .hero h1{font-size:24px}
+    h2{font-size:20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">完成イメージ資料 ｜ sakaniwa0915 様</span>
+    <h1>勤怠データから残業時間を<br><span>自動計算するExcelシステム</span>の完成イメージ</h1>
+    <p class="lead">点呼結果（出退勤データ）を取り込むだけで、労働基準法に沿った残業時間と残業代を従業員ごとに自動算出。手計算・電卓・転記をゼロにします。</p>
+    <div class="meta">
+      <span class="chip">CSV / Excel 取込</span>
+      <span class="chip">労基法準拠の自動計算</span>
+      <span class="chip">深夜残業も自動</span>
+      <span class="chip">従業員別 一覧出力</span>
+    </div>
+    <div class="firm">ご提案：<b>AIフローアーキテクト</b> ／ 業務自動化・効率化支援</div>
+  </div>
+</header>
+
+<!-- 要望整理 -->
+<section>
+  <div class="wrap">
+    <span class="eyebrow">ご要望の整理</span>
+    <h2>いただいた募集内容を、こう実現します</h2>
+    <p class="sec-sub">募集要件を1つずつ機能に落とし込みました。「やりたいこと」と「成果物」が一致しているかをご確認ください。</p>
+    <div class="req">
+      <div class="item"><div class="ic">1</div><div><h4>点呼結果データの取り込み</h4><p>各従業員の出退勤時間が入った点呼結果をExcelに取り込み、自動で計算の土台に変換します。</p></div></div>
+      <div class="item"><div class="ic">2</div><div><h4>残業時間の自動算出</h4><p>労働基準法を基準に算出。1週間の平均労働を40時間とし、超過分を残業として自動加算します。</p></div></div>
+      <div class="item"><div class="ic">3</div><div><h4>深夜残業の自動計算</h4><p>22時〜翌5時の深夜帯を自動判定し、深夜割増を含めた残業を区別して集計します。</p></div></div>
+      <div class="item"><div class="ic">4</div><div><h4>必要項目をすべて出力</h4><p>基本給・みなし残業・出勤予定数・時給・実出勤数・欠勤数・欠勤控除・残業代（45-60／60-80／80以上）・深夜残業を一覧化。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 全体フロー -->
+<section>
+  <div class="wrap">
+    <span class="eyebrow">全体の流れ</span>
+    <h2>3ステップで完結します</h2>
+    <p class="sec-sub">操作はシンプル。データを入れる → ボタンを押す → 結果を見る、の3ステップだけです。</p>
+    <div class="flow">
+      <div class="step"><span class="n">1</span><div class="big">📥</div><h4>点呼結果を取り込む</h4><p>出退勤データ（CSV/Excel）を所定のシートに貼り付け</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><span class="n">2</span><div class="big">⚙️</div><h4>自動で計算</h4><p>労基法ベースで残業・深夜・控除を一括計算</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><span class="n">3</span><div class="big">📊</div><h4>一覧で確認</h4><p>従業員ごとの残業時間・残業代が完成シートに表示</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 入力イメージ -->
+<section>
+  <div class="wrap">
+    <span class="eyebrow">STEP 1 ｜ 入力イメージ</span>
+    <h2>① 点呼結果（出退勤データ）の取り込み</h2>
+    <p class="sec-sub">お手元の点呼結果をこのような形で取り込みます。深夜帯（22:00以降）の勤務も自動で見分けます。</p>
+    <div class="xl-wrap">
+      <div class="xl-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>点呼結果（入力シート）</b>　—　Excel</div>
+      <div class="xl-scroll">
+        <table class="xl">
+          <thead class="colhdr"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead>
+          <thead class="fields"><tr><th>　</th><th>社員名</th><th>日付</th><th>出勤</th><th>退勤</th><th>休憩</th><th>実働</th></tr></thead>
+          <tbody>
+            <tr><td class="rownum">2</td><td class="name">従業員A</td><td>5/1(木)</td><td>9:00</td><td>20:30</td><td>1:00</td><td>10:30</td></tr>
+            <tr><td class="rownum">3</td><td class="name">従業員A</td><td>5/2(金)</td><td>9:00</td><td>23:15</td><td>1:00</td><td class="hi">13:15</td></tr>
+            <tr><td class="rownum">4</td><td class="name">従業員B</td><td>5/1(木)</td><td>10:00</td><td>19:00</td><td>1:00</td><td>8:00</td></tr>
+            <tr><td class="rownum">5</td><td class="name">従業員B</td><td>5/2(金)</td><td>10:00</td><td>24:30</td><td>1:00</td><td class="hi">13:30</td></tr>
+            <tr><td class="rownum">6</td><td class="name">従業員C</td><td>5/1(木)</td><td>8:30</td><td>17:30</td><td>1:00</td><td>8:00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="cap">▲ 黄色セル＝深夜帯（22:00以降）の勤務を自動検知。お手元のデータ形式に合わせて取込口を調整します。</p>
+  </div>
+</section>
+
+<!-- 計算ロジック -->
+<section>
+  <div class="wrap">
+    <span class="eyebrow">STEP 2 ｜ 計算ロジック</span>
+    <h2>② 労働基準法に沿って自動計算</h2>
+    <p class="sec-sub">電卓いらず。区分ごとの割増もシートが自動で振り分けます。</p>
+    <div class="logic">
+      <div class="c"><h4>🕐 週40時間ルール</h4><p>1週間の平均労働時間が40時間を超えた分を残業として自動加算します。</p><div class="formula">残業 = MAX(週実働 − 40h, 0)</div></div>
+      <div class="c green"><h4>🌙 深夜残業（22:00〜5:00）</h4><p>深夜帯の勤務を自動判定し、深夜割増（25%）を含めて別枠で集計します。</p><div class="formula">深夜割増 = 深夜実働 × 時給 × 1.25</div></div>
+      <div class="c amber"><h4>📈 残業時間の区分別集計</h4><p>月の残業を「45-60h／60-80h／80h以上」に自動仕分け。長時間労働の早期把握にも役立ちます。</p><div class="formula">区分ごとに残業代を分割表示</div></div>
+      <div class="c"><h4>💴 欠勤控除</h4><p>欠勤数に応じた控除額を自動計算し、支給ベースに反映します。</p><div class="formula">欠勤控除 = 日額単価 × 欠勤数</div></div>
+    </div>
+    <div class="note"><b>ご注意：</b>本ページの計算式・数値はイメージ（サンプル）です。実際の割増率・端数処理・締め日などの細部は、貴社の運用ルールに合わせて確定時にすり合わせます。</div>
+  </div>
+</section>
+
+<!-- 出力イメージ -->
+<section>
+  <div class="wrap">
+    <span class="eyebrow">STEP 3 ｜ 出力イメージ（完成形）</span>
+    <h2>③ 従業員ごとの残業集計シート</h2>
+    <p class="sec-sub">ご指定の項目をすべて1枚に。締め後はこのシートを見るだけで給与計算の元データが揃います。</p>
+    <div class="xl-wrap">
+      <div class="xl-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><b>残業集計（出力シート）</b>　—　Excel ／ 自動計算</div>
+      <div class="xl-scroll">
+        <table class="xl">
+          <thead class="fields">
+            <tr>
+              <th>社員名</th><th>基本給</th><th>みなし<br>残業</th><th>出勤<br>予定数<br>(手入力)</th><th>時給</th>
+              <th>実出勤数</th><th>欠勤数</th><th>欠勤<br>控除額</th>
+              <th>45-60h<br>残業代</th><th>60-80h<br>残業代</th><th>80h以上<br>残業代</th><th>深夜<br>残業</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">従業員A</td><td>280,000</td><td>30,000</td><td>21</td><td>1,750</td><td>21</td><td>0</td><td>0</td><td class="ot">39,375</td><td class="ot">26,250</td><td>0</td><td class="ot">8,750</td></tr>
+            <tr><td class="name">従業員B</td><td>260,000</td><td>20,000</td><td>21</td><td>1,620</td><td>20</td><td>1</td><td>12,380</td><td class="ot">24,300</td><td>0</td><td>0</td><td class="ot">10,125</td></tr>
+            <tr><td class="name">従業員C</td><td>300,000</td><td>40,000</td><td>21</td><td>1,875</td><td>21</td><td>0</td><td>0</td><td class="ot">0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td class="name">従業員D</td><td>250,000</td><td>0</td><td>21</td><td>1,560</td><td>19</td><td>2</td><td>23,760</td><td class="ot">17,550</td><td class="ot">11,700</td><td class="ot">5,850</td><td class="ot">7,800</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td>合計</td><td>1,090,000</td><td>90,000</td><td>—</td><td>—</td><td>81</td><td>3</td><td>36,140</td><td>81,225</td><td>37,950</td><td>5,850</td><td>26,675</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+    <p class="cap">▲ 赤字セル＝自動計算された残業・深夜残業。手入力は「出勤予定数」など最小限のみ。残りはすべて自動です。</p>
+  </div>
+</section>
+
+<!-- メリット -->
+<section>
+  <div class="wrap">
+    <span class="eyebrow">導入メリット</span>
+    <h2>このシステムで変わること</h2>
+    <div class="bene">
+      <div class="b"><div class="ic">⏱️</div><h4>計算時間を大幅短縮</h4><p>毎月の残業集計を、貼り付け＋クリックだけに。手計算の時間をほぼゼロに。</p></div>
+      <div class="b"><div class="ic">✅</div><h4>計算ミスを防止</h4><p>割増率・区分・深夜判定をシートが統一処理。属人化と転記ミスを解消します。</p></div>
+      <div class="b"><div class="ic">🔧</div><h4>運用しやすい</h4><p>Excelベースなので新しいソフト不要。納品後の保守・改善にも継続対応します。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer>
+  <div class="wrap">
+    <div class="fl">AIフローアーキテクト</div>
+    <p>業務自動化・効率化支援 ｜ 勤怠 × 残業自動計算 Excelシステム 完成イメージ資料</p>
+    <p style="margin-top:8px;color:#8ea7c8">本資料は提案用のイメージです。数値はサンプルであり、詳細仕様は協議のうえ確定します。</p>
+  </div>
+</footer>
+
+</body>
+</html>
